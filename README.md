@@ -1,115 +1,168 @@
-# Video Downloader
+# 🎬 X (Twitter) Video Downloader + WhatsApp Sticker Bot
 
-Herramienta personal para descargar videos de Twitter (X) y TikTok sin anuncios. Incluye dos formas de uso que comparten el mismo código: un bot de Telegram y una página web.
+Un bot de Telegram eficiente, ligero y libre de anuncios para descargar videos de X (Twitter) directamente a tu dispositivo con un solo toque desde el menú de compartir. Incluye una página web mínima para el mismo fin y un bot de WhatsApp de uso personal que convierte imágenes, videos cortos y GIF en stickers.
 
-## Funcionalidades
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Telegram](https://img.shields.io/badge/Telegram_Bot_API-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)
+![WhatsApp](https://img.shields.io/badge/WhatsApp_Cloud_API-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
+![yt-dlp](https://img.shields.io/badge/yt--dlp-red?style=for-the-badge)
 
-- **Bot de Telegram:** envías un enlace de Twitter (X) y recibes el video como archivo `.mp4`. Por ahora no admite TikTok.
-- **Página web:** pegas un enlace de Twitter (X) o TikTok, el video se reproduce en el navegador y puedes guardarlo con un botón de descarga. Está pensada para usarse desde el teléfono y no requiere instalar nada.
+---
 
-## Cómo funciona
+## 🚀 Motivación del Proyecto
 
-`bot.py` inicia el bot de Telegram (con polling) y, en un hilo aparte, el servidor web definido en `web.py`. La extracción del video la hace [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+Las herramientas y páginas web de terceros para descargar videos de X suelen estar saturadas de publicidad agresiva, acortadores de enlaces y pop-ups incómodos. Este proyecto nace para **resolver ese problema**, ofreciendo una solución limpia, rápida y automatizada que se integra directamente con el flujo nativo de compartir en smartphones.
 
-- El bot descarga el video a la carpeta temporal `downloads/`, lo envía por Telegram y borra el archivo al terminar.
-- La página web no guarda nada en disco. Obtiene la dirección directa del video y la retransmite desde el servidor, porque X rechaza (error 403) las peticiones directas desde el navegador a `video.twimg.com`.
-- El servidor web solo acepta enlaces de `x.com`, `twitter.com` y `tiktok.com` (incluidos los enlaces cortos `vm.tiktok.com` y `vt.tiktok.com`).
+Crear stickers de WhatsApp desde el celular también es un proceso engorroso, así que el mismo servidor incluye un bot que lo reduce a enviar un archivo y recibir el sticker.
 
-## Estructura del proyecto
+---
 
+## ✨ Características
+
+- 📩 **Integración Nativa:** Comparte el enlace del tweet directamente desde la app de X hacia Telegram.
+- 🚫 **Cero Publicidad:** Sin anuncios, acortadores ni redirecciones.
+- ⚡ **Descarga Directa:** Entrega el archivo en formato `.mp4` listo para guardar en la galería del teléfono.
+- 🌐 **Página web alternativa:** La raíz del servidor (`/`) permite pegar un enlace de X y ver o guardar el video desde el navegador.
+- 🖼️ **Stickers de WhatsApp:** Envía una imagen, un video corto o un GIF y recibe un sticker (WebP 512×512). Conserva la proporción de la imagen y rellena con transparencia. Los animados se comprimen hasta caber en el límite de 500 KB.
+- 🔒 **Uso personal:** El bot de WhatsApp solo responde a un número autorizado y valida la firma de cada petición de Meta.
+- 🧹 **Gestión Eficiente de Memoria:** Limpieza automática de archivos temporales en el servidor tras cada envío exitoso.
+- 📡 **Despliegue 24/7:** Preparado para ejecutarse de forma continua como *Web Service* en plataformas Cloud (por ejemplo Render), con un ping periódico para que no se duerma.
+
+---
+
+## 🛠️ Tecnologías Utilizadas
+
+- **[Python](https://www.python.org/):** Lenguaje principal.
+- **[python-telegram-bot](https://python-telegram-bot.org/):** Wrapper asíncrono para interactuar con la API de Telegram.
+- **[yt-dlp](https://github.com/yt-dlp/yt-dlp):** Motor de extracción y procesamiento de video.
+- **[WhatsApp Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api):** Recepción y envío de mensajes de WhatsApp.
+- **[Pillow](https://python-pillow.org/):** Conversión de imágenes a stickers.
+- **[imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg):** Trae un binario de ffmpeg para convertir videos a stickers animados.
+
+---
+
+## 📂 Estructura del Proyecto
+
+```text
+.
+├── bot.py               # Bot de Telegram (polling) y arranque del servidor web
+├── web.py               # Servidor HTTP: página web, ping y rutas del webhook de WhatsApp
+├── whatsapp.py          # Webhook de WhatsApp: verificación, firma, descarga y envío
+├── stickers.py          # Conversión de imagen/video a sticker WebP
+├── test_stickers.py     # Autocomprobaciones (conversión y webhook)
+├── requirements.txt     # Dependencias de Python
+├── .gitignore           # Exclusión de credenciales y carpetas temporales
+└── README.md            # Documentación del proyecto
 ```
-bot.py            Bot de Telegram y arranque del servidor web
-web.py            Página web y retransmisión del video
-logo.jpg          Imagen de la cabecera y del icono de la página (reemplazalo por la imagen que desees)
-requirements.txt  Dependencias con versión fija
-.gitignore
-README.md
+
+---
+
+## ⚙️ Instalación y Configuración Local
+
+### Prerrequisitos
+
+* **Python 3.10** o superior.
+* Token de Bot obtenido mediante **[@BotFather](https://t.me/BotFather)** en Telegram.
+* (Opcional) Una app de WhatsApp en Meta for Developers para los stickers, ver la sección más abajo.
+
+### Pasos de ejecución
+
+1. **Clonar el repositorio:**
+```bash
+git clone https://github.com/raeniclus/twitter-video-downloader-bot.git
+cd twitter-video-downloader-bot
 ```
 
-## Requisitos
+2. **Crear y activar un entorno virtual (opcional pero recomendado):**
+```bash
+python -m venv venv
+```
 
-- Python 3.10 o superior
-- Un token de bot de Telegram, que se obtiene con [@BotFather](https://t.me/BotFather)
-- Opcional: `ffmpeg`, que yt-dlp usa para unir pistas de video y audio cuando X las entrega por separado
+* **En Windows (PowerShell):**
+```powershell
+.\venv\Scripts\activate
+```
 
-## Ejecución local
+* **En Linux/macOS:**
+```bash
+source venv/bin/activate
+```
 
-1. Clona el repositorio y entra a la carpeta:
+3. **Instalar dependencias:**
+```bash
+pip install -r requirements.txt
+```
 
-   ```
-   git clone https://github.com/raeniclus/twitter-video-downloader-bot.git
-   cd twitter-video-downloader-bot
-   ```
+4. **Configurar la Variable de Entorno:**
 
-2. Crea y activa un entorno virtual:
+* **En Windows (PowerShell):**
+```powershell
+$env:TELEGRAM_BOT_TOKEN="tu_token_aqui"
+```
 
-   ```
-   python -m venv venv
-   venv\Scripts\Activate.ps1        # Windows (PowerShell)
-   source venv/bin/activate         # Linux / macOS
-   ```
+* **En Linux/macOS:**
+```bash
+export TELEGRAM_BOT_TOKEN="tu_token_aqui"
+```
 
-3. Instala las dependencias:
+5. **Iniciar el bot:**
+```bash
+python bot.py
+```
 
-   ```
-   pip install -r requirements.txt
-   ```
+6. **Comprobar el código (opcional):**
+```bash
+python test_stickers.py
+```
 
-4. Define el token (dura solo mientras la terminal siga abierta) y ejecuta:
+---
 
-   ```
-   $env:TELEGRAM_BOT_TOKEN="tu_token"     # Windows (PowerShell)
-   export TELEGRAM_BOT_TOKEN="tu_token"   # Linux / macOS
+## ☁️ Despliegue en la Nube (Render.com)
 
-   python bot.py
-   ```
+1. Crea un nuevo **Web Service** en [Render](https://render.com/). Debe ser Web Service y no Background Worker, porque el servidor HTTP necesita un puerto público.
+2. Conecta tu repositorio de GitHub `twitter-video-downloader-bot`.
+3. Configura los parámetros de inicio:
 
-La página web queda disponible en `http://localhost:10000`. Se puede cambiar el puerto con la variable de entorno `PORT`.
+* **Build Command:** `pip install -r requirements.txt`
+* **Start Command:** `python bot.py`
 
-## Despliegue en Render
+4. En la sección **Environment Variables**, agrega `TELEGRAM_BOT_TOKEN` (y las de WhatsApp si las usas, ver tabla más abajo).
+5. Haz clic en **Create Web Service**.
+6. Para que el plan gratuito no se duerma por inactividad, crea un monitor en un servicio como [UptimeRobot](https://uptimerobot.com/) que haga ping a `https://<tu-servicio>.onrender.com/` cada 5 minutos.
 
-El proyecto está pensado para el plan gratuito de Render como **Web Service**. Debe ser un Web Service y no un Background Worker, porque el plan gratuito exige que la aplicación escuche en un puerto HTTP, y `web.py` cumple esa función.
+---
 
-1. En Render, crea un nuevo **Web Service** y conecta este repositorio.
-2. Configura:
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `python bot.py`
-   - **Instance Type:** Free
-3. Agrega la variable de entorno `TELEGRAM_BOT_TOKEN` con el token de tu bot.
-4. Crea el servicio. Cuando el estado sea **Live**, la página web estará en la dirección `https://<nombre-del-servicio>.onrender.com`.
+## 💬 Bot de stickers para WhatsApp
 
-Cada `git push` a la rama `main` vuelve a desplegar el servicio automáticamente.
+Es opcional: si no defines las variables `WA_*`, las rutas de WhatsApp responden 404 y el resto del servidor funciona igual.
 
-## Mantener el servicio activo
+### Variables de entorno
 
-El plan gratuito de Render suspende el servicio tras 15 minutos sin tráfico HTTP entrante, y al suspenderse el bot deja de responder. Para evitarlo se usa un monitor externo gratuito, por ejemplo [UptimeRobot](https://uptimerobot.com):
+| Variable | Qué es |
+| --- | --- |
+| `WA_TOKEN` | Token de acceso de la WhatsApp Cloud API. |
+| `WA_PHONE_ID` | ID del número de teléfono (no es el número en sí). |
+| `WA_VERIFY_TOKEN` | Texto que eliges tú; Meta lo envía al registrar el webhook. |
+| `WA_APP_SECRET` | Secreto de la app de Meta, usado para validar la firma de cada petición. |
+| `WA_ALLOWED_NUMBER` | Tu número con código de país, solo dígitos (por ejemplo `51999999999`). |
+| `WA_GRAPH_VERSION` | Opcional. Versión de la Graph API, por defecto `v23.0`. |
 
-- Tipo de monitor: **HTTP(s)**
-- URL: la dirección raíz del servicio, sin parámetros (`https://<nombre-del-servicio>.onrender.com`)
-- Intervalo: 5 minutos
+### Configuración en Meta
 
-La página raíz responde de inmediato sin consultar a X, por lo que sirve como verificación de estado.
+1. Crea una app en [Meta for Developers](https://developers.facebook.com/) y agrega el producto **WhatsApp**.
+2. Copia el ID del número de prueba y agrega tu número como destinatario autorizado.
+3. Genera un token de acceso. El temporal caduca en pocas horas, así que para uso continuo crea uno permanente con un usuario del sistema.
+4. En la configuración del webhook usa como URL `https://<tu-servicio>.onrender.com/whatsapp` y como token de verificación el valor de `WA_VERIFY_TOKEN`.
+5. Suscríbete al campo `messages`.
 
-## Limitaciones
+### Uso
 
-- Los bots de Telegram solo pueden enviar archivos de hasta 50 MB. Los videos más pesados fallan en el bot, pero se pueden ver y descargar desde la página web.
-- Render puede reiniciar un servicio gratuito en cualquier momento. Tras un reinicio o una suspensión, la primera petición tarda más de lo normal.
-- El tráfico de video de la página web pasa por el servidor y cuenta contra el ancho de banda incluido en el plan gratuito.
-- No hay autenticación: cualquier persona que conozca la dirección del servicio o el nombre del bot puede usarlos.
-- Solo funciona con publicaciones que yt-dlp pueda extraer. Las publicaciones privadas o restringidas no se pueden descargar, y las publicaciones de TikTok que son fotos en lugar de video tampoco.
-- TikTok puede bloquear las peticiones que vienen de servidores como los de Render, por lo que algunos enlaces pueden fallar de forma intermitente.
-- YouTube no está soportado: bloquea con frecuencia las IP de servidores en la nube.
+Escribe al número de prueba desde tu WhatsApp y envía una imagen, un video corto o un GIF. El bot responde con el sticker.
 
-## Mantenimiento
+**Límites de WhatsApp que respeta el bot:** estáticos de hasta 100 KB y animados de hasta 500 KB, ambos en 512×512. Si un video no cabe después de bajar calidad, fps y duración, el bot avisa del error.
 
-X y TikTok cambian con frecuencia y las versiones antiguas de yt-dlp dejan de funcionar. Si las descargas empiezan a fallar, actualiza la versión de `yt-dlp` en `requirements.txt` y haz push para que Render vuelva a desplegar. Las versiones más recientes de yt-dlp exigen Python 3.11 o superior, así que conviene revisar la versión de Python del servicio antes de actualizar.
+---
 
-TikTok solo funciona si yt-dlp puede imitar a un navegador real, y para eso necesita `curl-cffi`. Por eso `requirements.txt` instala `yt-dlp[curl-cffi]` y no solo `yt-dlp`. Si una descarga falla, la causa exacta queda registrada en los Logs del servicio en Render.
+## 📜 Licencia
 
-## Aviso
-
-Descarga únicamente contenido que tengas derecho a guardar y respeta los términos de uso de X.
-
-## Licencia
-
-MIT
+Distribuido bajo la Licencia MIT.
