@@ -19,12 +19,21 @@ Herramienta personal para descargar videos de Twitter (X) y TikTok sin anuncios.
 
 ```
 bot.py            Bot de Telegram y arranque del servidor web
-web.py            Página web y retransmisión del video
-logo.jpg          Imagen de la cabecera y del icono de la página (reemplazalo por la imagen que desees)
+web.py            Servidor web: sirve la página y retransmite el video
+frases.txt         Fragmentos de texto que suben y bajan a los lados (ver "Personalizar")
+static/            Página (index.html, style.css, app.js), fotos del hero, imágenes del securitron y fuente
 requirements.txt  Dependencias con versión fija
 .gitignore
 README.md
 ```
+
+## Personalizar
+
+- **Fotos del hero:** copia la imagen a `static/hero/` (de preferencia .jpg de unos 100 a 300 KB). En cada visita se elige una al azar, no hay que registrar nada. Se muestra a ancho completo con un tope de un tercio de la altura de la pantalla, recortada por igual arriba y abajo si es más alta.
+- **Textos laterales:** edita `frases.txt`. Dos líneas en blanco separan un fragmento del siguiente; una sola línea en blanco dentro de un fragmento se respeta como pausa. Cada visita muestra dos fragmentos distintos, uno por columna.
+- **Reloj:** se pone rojo cuando la zona de la foto detrás de él es muy clara (umbral en `checkLight()` de `static/app.js`).
+- **Fuente:** Liberation Sans Narrow (equivalente libre de Arial Narrow), incluida en `static/fonts/` con su licencia.
+- Después de cambiar algo, `git push` y Render vuelve a desplegar.
 
 ## Requisitos
 

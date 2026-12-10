@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>descargar</title>
+<meta name="theme-color" content="#161211">
+<link rel="icon" href="/static/favicon.png">
+<link rel="apple-touch-icon" href="/static/favicon.png">
+<link rel="preload" href="/static/fonts/narrow.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="cols" aria-hidden="true">
+  <div class="col up" id="cl"><div class="track"></div></div>
+  <div class="col down" id="cr"><div class="track"></div></div>
+</div>
+<div id="veil"></div>
+<main>
+  <div class="hero">
+    <img id="hero" src="@HERO@" alt="" fetchpriority="high">
+    <time id="clock"></time>
+  </div>
+
+  <form id="f" autocomplete="off">
+    <label for="u">enlace:</label>
+    <input id="u" type="url" inputmode="url" placeholder="https://" value="@URL@" required>
+    <button id="go" type="submit">ver video</button>
+  </form>
+
+  <figure id="bot">
+    <img class="body" src="/static/securitron/cuerpo.png" alt="">
+    <div class="scr" id="scr">
+      <img class="face" id="face" src="/static/securitron/cara.webp" alt="">
+      <video id="v" playsinline preload="auto"></video>
+      <canvas id="ns" width="80" height="54"></canvas>
+      <span id="msg"></span>
+    </div>
+  </figure>
+  <a id="dl" class="btn" href="#" hidden>descargar</a>
+
+  <footer>
+    <p>ideado por <a href="https://github.com/raeniclus" target="_blank" rel="noopener">raeniclus</a></p>
+    <p>proyecto personal</p>
+    <p><a href="https://github.com/raeniclus" target="_blank" rel="noopener">github</a> · <a href="https://www.last.fm/user/desiiiiiiire" target="_blank" rel="noopener">last.fm</a></p>
+  </footer>
+</main>
+<script>window.HOME=@HOME@;</script>
+<script src="/static/app.js"></script>
+</body>
+</html>
