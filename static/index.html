@@ -15,7 +15,6 @@
   <div class="col up" id="cl"><div class="track"></div></div>
   <div class="col down" id="cr"><div class="track"></div></div>
 </div>
-<div id="veil"></div>
 <main>
   <div class="hero">
     <img id="hero" src="@HERO@" alt="" fetchpriority="high">
@@ -25,7 +24,7 @@
   <form id="f" autocomplete="off">
     <label for="u">enlace:</label>
     <input id="u" type="url" inputmode="url" placeholder="https://" value="@URL@" required>
-    <button id="go" type="submit">ver video</button>
+    <button id="go" class="lnk" type="submit">ver video</button>
   </form>
 
   <figure id="bot">
@@ -37,14 +36,23 @@
       <span id="msg"></span>
     </div>
   </figure>
-  <a id="dl" class="btn" href="#" hidden>descargar</a>
+  <div id="ctl" hidden>
+    <button type="button" id="pp" aria-label="pausa"></button>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="progreso">
+    <button type="button" id="mu" aria-label="silencio"></button>
+    <input type="range" id="vol" min="0" max="1" step=".05" value="1" aria-label="volumen">
+    <button type="button" id="big" aria-label="ampliar"></button>
+  </div>
+  <a id="dl" class="lnk" href="#" hidden>descargar</a>
 
   <footer>
     <p>ideado por <a href="https://github.com/raeniclus" target="_blank" rel="noopener">raeniclus</a></p>
     <p>proyecto personal</p>
     <p><a href="https://github.com/raeniclus" target="_blank" rel="noopener">github</a> · <a href="https://www.last.fm/user/desiiiiiiire" target="_blank" rel="noopener">last.fm</a></p>
+    <img class="cats" src="/static/gatitos.png" alt="">
   </footer>
 </main>
+<div id="pop" hidden><div class="card"><button type="button" id="cx" class="x">cerrar</button><div id="slot"></div></div></div>
 <script>window.HOME=@HOME@;</script>
 <script src="/static/app.js"></script>
 </body>
