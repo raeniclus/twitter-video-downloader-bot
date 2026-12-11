@@ -1,3 +1,4 @@
+import hashlib
 import html
 import json
 import mimetypes
@@ -40,13 +41,57 @@ def fotos_hero():
     return sorted(p.name for p in d.iterdir() if p.suffix.lower() in ok) if d.is_dir() else []
 
 
+_vers = {}  # ruta -> ((mtime, tamaño), hash)
+
+
+def _asset(rel):
+    """Bytes que se sirven para static/<rel>. En el CSS, las url(/static/...) también llevan versión."""
+    data = (STATIC / rel).read_bytes()
+    if rel.endswith(".css"):
+        data = versionar(data.decode("utf-8")).encode()
+    return data
+
+
+def version(rel):
+    """Huella corta del contenido: cambia solo cuando el archivo cambia."""
+    try:
+        p = (STATIC / rel).resolve()
+        if STATIC.resolve() not in p.parents or not p.is_file():
+            return ""
+        if rel.endswith(".css"):  # depende de sus fuentes/imagenes: se recalcula (es chico)
+            return hashlib.sha256(_asset(rel)).hexdigest()[:10]
+        st = p.stat()
+        key = (st.st_mtime_ns, st.st_size)
+        hit = _vers.get(rel)
+        if hit and hit[0] == key:
+            return hit[1]
+        h = hashlib.sha256(p.read_bytes()).hexdigest()[:10]
+        _vers[rel] = (key, h)
+        return h
+    except OSError:
+        return ""
+
+
+def versionar(text):
+    """/static/x.css -> /static/x.css?v=<huella>. Asi el navegador nunca mezcla un HTML nuevo con CSS/JS viejos."""
+    def sub(m):
+        v = version(unquote(m.group(1)))
+        return f"/static/{m.group(1)}?v={v}" if v else m.group(0)
+    return re.sub(r"/static/([^\"'\s)?]+)(?=[\"'\s)])", sub, text)
+
+
 def pagina(url):
     """index.html con una foto y dos fragmentos distintos elegidos al azar en cada visita."""
     fotos, frases = fotos_hero(), fragmentos()
-    foto = "/static/hero/" + quote(random.choice(fotos)) if fotos else ""
+    if fotos:
+        f = random.choice(fotos)
+        foto = f"/static/hero/{quote(f)}?v={version('hero/' + f)}"
+    else:
+        foto = ""
     izq, der = (random.sample(frases, 2) if len(frases) > 1 else (frases * 2 + ["", ""])[:2])
     home = json.dumps({"l": izq, "r": der}, ensure_ascii=False).replace("</", "<\\/")
-    page = (STATIC / "index.html").read_text(encoding="utf-8")
+    # versionar va antes de insertar nada de afuera (frases, enlace del usuario)
+    page = versionar((STATIC / "index.html").read_text(encoding="utf-8"))
     # @URL@ va al final: asi lo pegado por el usuario nunca se vuelve a procesar
     page = page.replace("@HERO@", foto).replace("@HOME@", home)
     return page.replace("@URL@", html.escape(url, quote=True)).encode()
@@ -89,15 +134,18 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/favicon.ico":
             return self.static("favicon.png")
         if parsed.path.startswith("/static/"):
-            return self.static(unquote(parsed.path[8:]))
+            return self.static(unquote(parsed.path[8:]), "v" in q)
         self.send_error(404)
 
-    def static(self, rel):
+    def static(self, rel, versioned=False):
         p = (STATIC / rel).resolve()
         if STATIC.resolve() not in p.parents or not p.is_file():
             return self.send_error(404)
         ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
-        self.send_body(p.read_bytes(), ctype, "public, max-age=86400")
+        # con ?v=<huella> la URL cambia si el archivo cambia, asi que puede guardarse un año;
+        # sin version (favicon.ico, enlaces viejos) se revalida siempre.
+        cache = "public, max-age=31536000, immutable" if versioned else "no-cache"
+        self.send_body(_asset(rel), ctype, cache)
 
     def stream(self, url, download):
         # El navegador no puede pedir video.twimg.com directo (403); lo traemos nosotros.

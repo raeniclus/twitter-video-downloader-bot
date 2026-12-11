@@ -83,7 +83,7 @@ $("f").addEventListener("submit", e => {
   v.src = src; v.load();
   dl.href = src + "&dl=1";
 });
-v.addEventListener("loadeddata", () => { go.disabled = false; setState("play"); dl.hidden = false; v.volume = +$("vol").value; v.play().catch(() => {}); });
+v.addEventListener("loadeddata", () => { go.disabled = false; setState("play"); dl.hidden = false; v.muted = true; v.volume = +$("vol").value; v.play().catch(() => {}); });
 v.addEventListener("error", () => { if (!v.getAttribute("src")) return; go.disabled = false; setState("err", "no se pudo"); });
 
 /* controles propios: pausa, progreso, volumen, ampliar */
