@@ -1,124 +1,130 @@
-# Video Downloader
+<div align="center">
 
-Herramienta personal para descargar videos de Twitter (X) y TikTok sin anuncios. Incluye dos formas de uso que comparten el mismo código: un bot de Telegram y una página web.
+# video downloader
 
-## Funcionalidades
+guardo clips de x y tiktok sin marca de agua.<br>
+una página y un bot de telegram, el mismo código con dos caras.
 
-- **Bot de Telegram:** envías un enlace de Twitter (X) y recibes el video como archivo `.mp4`. Por ahora no admite TikTok.
-- **Página web:** pegas un enlace de Twitter (X) o TikTok, el video se reproduce en el navegador y puedes guardarlo con un botón de descarga. Está pensada para usarse desde el teléfono y no requiere instalar nada.
+![python](https://img.shields.io/badge/python-3.10+-1f1f1f?style=flat-square&labelColor=0d1117&logo=python&logoColor=white)
+![yt-dlp](https://img.shields.io/badge/yt--dlp-1f1f1f?style=flat-square&labelColor=0d1117)
+![telegram](https://img.shields.io/badge/telegram_bot-1f1f1f?style=flat-square&labelColor=0d1117&logo=telegram&logoColor=white)
+![render](https://img.shields.io/badge/render-free-1f1f1f?style=flat-square&labelColor=0d1117)
 
-## Cómo funciona
+<br>
 
-`bot.py` inicia el bot de Telegram (con polling) y, en un hilo aparte, el servidor web definido en `web.py`. La extracción del video la hace [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+![inicio de la página](docs/inicio.gif)
 
-- El bot descarga el video a la carpeta temporal `downloads/`, lo envía por Telegram y borra el archivo al terminar.
-- La página web no guarda nada en disco. Obtiene la dirección directa del video y la retransmite desde el servidor, porque X rechaza (error 403) las peticiones directas desde el navegador a `video.twimg.com`.
-- El servidor web solo acepta enlaces de `x.com`, `twitter.com` y `tiktok.com` (incluidos los enlaces cortos `vm.tiktok.com` y `vt.tiktok.com`).
+<br>
 
-## Estructura del proyecto
+</div>
+
+## qué es
+
+es una herramienta personal para guardar videos de twitter(x) y tiktok sin la marca de agua. me gusta descargar videos de twitter ya sea por que me gusta como se ve artisticamente o porque me da gracia y lo quiera usar como reacción, por lo que usaba mucho paginas de terceros llenas de anuncios. asi que decidi crear la mia propia para evitar esto, y quise que se sintiera como algo mío y no como una página cualquiera.
+
+pegas un enlace, ves el video en la pantalla de un securitron de fallout, y lo descargas. no hay login, no hay base de datos, no guarda nada. el bot de telegram hace lo mismo desde el chat (por ahora solo con twitter).
+
+## demo
+
+https://github.com/user-attachments/assets/c8937ccd-8007-498e-82fa-704b26106237
+
+## cómo funciona
+
+`bot.py` arranca el bot de telegram con polling y, en un hilo aparte, el servidor web de `web.py`. la extracción la hace [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+
+- **bot:** le mandas un enlace de twitter, descarga el video a `downloads/`, te lo envía como .mp4 y lo borra.
+- **página:** no guarda nada en disco. saca la dirección directa del video y la retransmite desde el servidor, porque x rechaza (error 403) las peticiones directas del navegador a `video.twimg.com`.
+- solo acepta enlaces de `x.com`, `twitter.com` y `tiktok.com` (con los cortos `vm.` y `vt.` incluidos).
+
+## el diseño
+
+la parte funcional es mínima a propósito: pegar, ver, guardar. quería que todo lo demás transmitiera esa sensación a internet antiguo que tanto anhelo.
+
+**hero.** cambia cada vez que entras y sale de una carpeta de imágenes con fotos guardadas y escogidas por mi. encima va la fecha y la hora, en blanco. si la foto es muy clara y no se lee, el reloj se pone rojo.
+
+**el robot.** el reproductor es el securitron de fallout: new vegas, el de la pantalla con una sonrisa. mientras no hay nada, su cara está animada; al pedir un video se llena de estática hasta que carga, y entonces el video ocupa su pantalla. debajo tiene sus controles y tocar la pantalla abre el video más grande.
+
+**los lados.** suben y bajan fragmentos de letras de canciones, como un registro corriendo mientras la página está abierta. cada visita muestra dos fragmentos distintos, uno a cada lado. en el celular quedan de fondo, casi invisibles.
+
+
+## estructura
 
 ```
-bot.py            Bot de Telegram y arranque del servidor web
-web.py            Servidor web: sirve la página y retransmite el video
-frases.txt         Fragmentos de texto que suben y bajan a los lados (ver "Personalizar")
-static/            Página (index.html, style.css, app.js), fotos del hero, imágenes del securitron y fuente
-requirements.txt  Dependencias con versión fija
-.gitignore
-README.md
+bot.py             bot de telegram y arranque del servidor web
+web.py             servidor: sirve la página y retransmite el video
+frases.txt         los textos que suben y bajan a los lados
+static/
+  index.html       la página
+  style.css
+  app.js
+  hero/            fotos de la cabecera (una al azar por visita)
+  securitron/      el cuerpo del robot y su cara animada
+  fonts/           liberation sans narrow (con su licencia)
+requirements.txt   dependencias con versión fija
 ```
 
-## Personalizar
+## correrlo en local
 
-- **Fotos del hero:** copia la imagen a `static/hero/` (de preferencia .jpg de unos 100 a 300 KB). En cada visita se elige una al azar, no hay que registrar nada. Se muestra a ancho completo con un tope de un tercio de la altura de la pantalla, recortada por igual arriba y abajo si es más alta.
-- **Textos laterales:** edita `frases.txt`. Dos líneas en blanco separan un fragmento del siguiente; una sola línea en blanco dentro de un fragmento se respeta como pausa. Cada visita muestra dos fragmentos distintos, uno por columna.
-- **Reloj:** se pone rojo cuando la zona de la foto detrás de él es muy clara (umbral en `checkLight()` de `static/app.js`).
-- **Fuente:** Liberation Sans Narrow (equivalente libre de Arial Narrow), incluida en `static/fonts/` con su licencia.
-- Después de cambiar algo, `git push` y Render vuelve a desplegar.
+necesitas python 3.10 o superior y un token de bot (se pide a [@BotFather](https://t.me/BotFather)). ffmpeg es opcional: yt-dlp lo usa para unir video y audio cuando x los entrega por separado.
 
-## Requisitos
+```bash
+git clone https://github.com/raeniclus/twitter-video-downloader-bot.git
+cd twitter-video-downloader-bot
 
-- Python 3.10 o superior
-- Un token de bot de Telegram, que se obtiene con [@BotFather](https://t.me/BotFather)
-- Opcional: `ffmpeg`, que yt-dlp usa para unir pistas de video y audio cuando X las entrega por separado
+python -m venv venv
+venv\Scripts\Activate.ps1        # windows (powershell)
+source venv/bin/activate         # linux / macos
 
-## Ejecución local
+pip install -r requirements.txt
 
-1. Clona el repositorio y entra a la carpeta:
+$env:TELEGRAM_BOT_TOKEN="tu_token"     # windows (powershell)
+export TELEGRAM_BOT_TOKEN="tu_token"   # linux / macos
 
-   ```
-   git clone https://github.com/raeniclus/twitter-video-downloader-bot.git
-   cd twitter-video-downloader-bot
-   ```
+python bot.py
+```
 
-2. Crea y activa un entorno virtual:
+la página queda en `http://localhost:10000`. el puerto se cambia con la variable `PORT`.
 
-   ```
-   python -m venv venv
-   venv\Scripts\Activate.ps1        # Windows (PowerShell)
-   source venv/bin/activate         # Linux / macOS
-   ```
+## en render
 
-3. Instala las dependencias:
+está pensado para el plan gratis, como **web service** (no como background worker: el plan gratis exige que algo escuche en un puerto http, y `web.py` cumple eso).
 
-   ```
-   pip install -r requirements.txt
-   ```
+1. nuevo web service y conectas el repo.
+2. build command: `pip install -r requirements.txt`
+3. start command: `python bot.py`
+4. instance type: free
+5. variable de entorno `TELEGRAM_BOT_TOKEN` con el token.
 
-4. Define el token (dura solo mientras la terminal siga abierta) y ejecuta:
+cada `git push` a `main` vuelve a desplegar solo.
 
-   ```
-   $env:TELEGRAM_BOT_TOKEN="tu_token"     # Windows (PowerShell)
-   export TELEGRAM_BOT_TOKEN="tu_token"   # Linux / macOS
+**para que no se duerma:** el plan gratis suspende el servicio tras 15 minutos sin visitas, y con eso el bot deja de responder. yo uso [UptimeRobot](https://uptimerobot.com) (http, cada 5 minutos, apuntando a la dirección raíz). la raíz responde al instante sin consultar a twitter.
 
-   python bot.py
-   ```
+## ponerle tus cosas
 
-La página web queda disponible en `http://localhost:10000`. Se puede cambiar el puerto con la variable de entorno `PORT`.
+- **fotos del hero:** copia la imagen a `static/hero/`, haz push y listo. no hay que registrarla en ningún lado. peso optimo: entre 100 y 300 kb.
+- **textos de los lados:** edita `frases.txt`. dos líneas en blanco separan un fragmento del siguiente; una sola línea en blanco dentro de un fragmento queda como pausa.
+- **el reloj rojo:** el umbral de claridad está en `checkLight()` dentro de `static/app.js`.
 
-## Despliegue en Render
+## limitaciones
 
-El proyecto está pensado para el plan gratuito de Render como **Web Service**. Debe ser un Web Service y no un Background Worker, porque el plan gratuito exige que la aplicación escuche en un puerto HTTP, y `web.py` cumple esa función.
+- telegram solo deja enviar archivos de hasta 50 mb. los más pesados fallan en el bot, pero se ven y se bajan desde la página.
+- render puede reiniciar el servicio gratis cuando quiera. después de un reinicio la primera petición tarda más.
+- el video de la página pasa por el servidor, así que cuenta contra el ancho de banda del plan.
+- no tiene autenticación: cualquiera que conozca la dirección o el nombre del bot lo puede usar.
+- solo funciona con lo que yt-dlp pueda extraer. publicaciones privadas o restringidas, y tiktoks que son fotos, no.
+- tiktok a veces bloquea las ips de servidores como las de render, así que algunos enlaces fallan de forma intermitente.
+- youtube no, bloquea las ips de la nube.
 
-1. En Render, crea un nuevo **Web Service** y conecta este repositorio.
-2. Configura:
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `python bot.py`
-   - **Instance Type:** Free
-3. Agrega la variable de entorno `TELEGRAM_BOT_TOKEN` con el token de tu bot.
-4. Crea el servicio. Cuando el estado sea **Live**, la página web estará en la dirección `https://<nombre-del-servicio>.onrender.com`.
+## mantenimiento
 
-Cada `git push` a la rama `main` vuelve a desplegar el servicio automáticamente.
+x y tiktok cambian seguido y las versiones viejas de yt-dlp dejan de funcionar. si las descargas empiezan a fallar, sube la versión de yt-dlp en `requirements.txt` y haz push. las más nuevas piden python 3.11 o superior, así que revisa la versión de python del servicio antes.
 
-## Mantener el servicio activo
+tiktok necesita que yt-dlp imite a un navegador real, por eso se instala `yt-dlp[curl-cffi]` y no solo `yt-dlp`. si una descarga falla, la causa exacta queda en los logs de render.
 
-El plan gratuito de Render suspende el servicio tras 15 minutos sin tráfico HTTP entrante, y al suspenderse el bot deja de responder. Para evitarlo se usa un monitor externo gratuito, por ejemplo [UptimeRobot](https://uptimerobot.com):
+## créditos
 
-- Tipo de monitor: **HTTP(s)**
-- URL: la dirección raíz del servicio, sin parámetros (`https://<nombre-del-servicio>.onrender.com`)
-- Intervalo: 5 minutos
+idea, diseño y personalidad: [raeniclus](https://github.com/raeniclus). código armado con ayuda de la ia.
 
-La página raíz responde de inmediato sin consultar a X, por lo que sirve como verificación de estado.
+descarga solo lo que tengas derecho a guardar y respeta los términos de uso de x.
 
-## Limitaciones
-
-- Los bots de Telegram solo pueden enviar archivos de hasta 50 MB. Los videos más pesados fallan en el bot, pero se pueden ver y descargar desde la página web.
-- Render puede reiniciar un servicio gratuito en cualquier momento. Tras un reinicio o una suspensión, la primera petición tarda más de lo normal.
-- El tráfico de video de la página web pasa por el servidor y cuenta contra el ancho de banda incluido en el plan gratuito.
-- No hay autenticación: cualquier persona que conozca la dirección del servicio o el nombre del bot puede usarlos.
-- Solo funciona con publicaciones que yt-dlp pueda extraer. Las publicaciones privadas o restringidas no se pueden descargar, y las publicaciones de TikTok que son fotos en lugar de video tampoco.
-- TikTok puede bloquear las peticiones que vienen de servidores como los de Render, por lo que algunos enlaces pueden fallar de forma intermitente.
-- YouTube no está soportado: bloquea con frecuencia las IP de servidores en la nube.
-
-## Mantenimiento
-
-X y TikTok cambian con frecuencia y las versiones antiguas de yt-dlp dejan de funcionar. Si las descargas empiezan a fallar, actualiza la versión de `yt-dlp` en `requirements.txt` y haz push para que Render vuelva a desplegar. Las versiones más recientes de yt-dlp exigen Python 3.11 o superior, así que conviene revisar la versión de Python del servicio antes de actualizar.
-
-TikTok solo funciona si yt-dlp puede imitar a un navegador real, y para eso necesita `curl-cffi`. Por eso `requirements.txt` instala `yt-dlp[curl-cffi]` y no solo `yt-dlp`. Si una descarga falla, la causa exacta queda registrada en los Logs del servicio en Render.
-
-## Aviso
-
-Descarga únicamente contenido que tengas derecho a guardar y respeta los términos de uso de X.
-
-## Licencia
-
-MIT
+licencia mit.
